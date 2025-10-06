@@ -194,6 +194,8 @@ export function FrontmatterBlock({
   authorStyle = 'block',
   hideBadges,
   hideExports,
+  hideHeaderBlock,
+  hideAuthors,
   className,
   thebe,
   location,
@@ -203,6 +205,8 @@ export function FrontmatterBlock({
   authorStyle?: 'block' | 'list';
   hideBadges?: boolean;
   hideExports?: boolean;
+  hideHeaderBlock?: boolean;
+  hideAuthors?: boolean;
   className?: string;
   thebe?: ExpandedThebeFrontmatter;
   location?: string;
@@ -226,11 +230,11 @@ export function FrontmatterBlock({
   } = frontmatter;
   const isJupyter = kind === SourceFileKind.Notebook;
   const hasExports = downloads ? downloads.length > 0 : exports && exports.length > 0;
-  const hasAuthors = authors && authors.length > 0;
+  const hasAuthors = authors && authors.length > 0 && authors[0].id != "skip"; // hard-coded for now
   const hasBadges = !!open_access || !!license || !!hasExports || !!isJupyter || !!github;
   const hasHeaders = !!subject || !!venue || !!volume || !!issue;
-  const hasDateOrDoi = !!doi || !!date;
-  const showHeaderBlock = hasHeaders || (hasBadges && !hideBadges) || (hasExports && !hideExports);
+  const hasDateOrDoi = (!!doi || !!date) && date != "9999-01-01"; // hard-coded for now
+  const showHeaderBlock = hideHeaderBlock ? false : hasHeaders || (hasBadges && !hideBadges) || (hasExports && !hideExports);
   const hideLaunch: boolean = false;
 
   if (!title && !subtitle && !showHeaderBlock && !hasAuthors && !hasDateOrDoi) {
@@ -279,16 +283,16 @@ export function FrontmatterBlock({
       )}
       {title && <h1 className="mb-0">{title}</h1>}
       {subtitle && <p className="mt-2 mb-0 lead text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
-      {hasAuthors && authorStyle === 'list' && (
+      {!hideAuthors && hasAuthors && authorStyle === 'list' && (
         <AuthorsList authors={frontmatter.authors} affiliations={frontmatter.affiliations} />
       )}
-      {hasAuthors && authorStyle === 'block' && (
+      {!hideAuthors && hasAuthors && authorStyle === 'block' && (
         <AuthorAndAffiliations
           authors={frontmatter.authors}
           affiliations={frontmatter.affiliations}
         />
       )}
-      {hasDateOrDoi && (
+      {!hideAuthors && hasDateOrDoi && (
         <div className="flex mt-2 text-sm font-light">
           <DateString date={date} spacer={!!doi} />
           <DoiBadge doi={doi} />

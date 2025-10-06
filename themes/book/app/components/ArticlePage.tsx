@@ -67,7 +67,7 @@ export const ArticlePage = React.memo(function ({
   const pageDesign: TemplateOptions = (article.frontmatter as any)?.site ?? {};
   const siteDesign: TemplateOptions =
     (useSiteManifest() as SiteManifest & TemplateOptions)?.options ?? {};
-  const { hide_title_block, hide_footer_links, hide_outline, outline_maxdepth } = {
+  const { hide_title_block, hide_footer_links, hide_outline, hide_header_block, hide_authors, hide_connection_tray, outline_maxdepth } = {
     ...siteDesign,
     ...pageDesign,
   };
@@ -90,6 +90,8 @@ export const ArticlePage = React.memo(function ({
             <FrontmatterBlock
               kind={article.kind}
               frontmatter={{ ...article.frontmatter, downloads }}
+	      hideHeaderBlock = {hide_header_block}
+	      hideAuthors = {hide_authors}
               className="mb-8 pt-9"
               thebe={thebe}
 	      location={location}
@@ -119,7 +121,7 @@ export const ArticlePage = React.memo(function ({
           <BackmatterParts parts={parts} />
           <Footnotes />
           <Bibliography />
-          <ConnectionStatusTray />
+	  {!hide_connection_tray && (<ConnectionStatusTray />)}
           {!hide_footer_links && !hide_all_footer_links && (
             <FooterLinksBlock links={article.footer} />
           )}
